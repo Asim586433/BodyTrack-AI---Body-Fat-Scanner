@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BodyTrack AI - Body Fat Scanner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2563eb;
+            --secondary: #ff006e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary: #60a5fa;
+            --primary-dark: #3b82f6;
+            --secondary: #ec4899;
+            --light: #111827;
+            --dark: #f3f4f6;
+            --gray: #94a3b8;
+            --gray-light: #1e293b;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0 1rem;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--light);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray);
+            color: white;
+        }
+
+        .btn-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            padding: 0;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            padding: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .onboarding-steps {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            gap: 0.5rem;
+        }
+
+        .step {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            background-color: var(--gray-light);
+        }
+
+        .step.active {
+            background-color: var(--primary);
+            width: 1.5rem;
+            border-radius: var(--radius);
+        }
+
+        .card {
+            background-color: var(--light);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 1rem 0;
+            background-color: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pose-guide {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border: 2px dashed var(--primary);
+            border-radius: var(--radius);
+            z-index: 10;
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 700;
+            color: white;
+            z-index: 20;
+            background-color: rgba(0, 0, 0, 0.5);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .body-fat-result {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 1rem 0;
+            color: var(--primary);
+        }
+
+        .delta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .delta-item {
+            text-align: center;
+        }
+
+        .delta-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        .sparkline {
+            height: 50px;
+            background-color: var(--gray-light);
+            border-radius: var(--radius);
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sparkline-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .subscription-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .subscription-option {
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .subscription-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .subscription-option.selected {
+            border-color: var(--primary);
+            background-color: rgba(58, 134, 255, 0.1);
+        }
+
+        .subscription-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .subscription-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .subscription-saving {
+            color: var(--success);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+            text-align: left;
+        }
+
+        .feature-list li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-list li i {
+            color: var(--success);
+        }
+
+        .streak-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .streak-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: var(--gray-light);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: var(--radius);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .widget {
+            background-color: var(--light);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .widget-title {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .widget-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .widget-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 500px;
+            }
+            
+            .subscription-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-body"></i>
+            <span>BodyTrack AI</span>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn btn-icon" id="settingsBtn">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Onboarding Screen 1 -->
+        <div class="screen active" id="onboarding1">
+            <div class="onboarding-steps">
+                <div class="step active"></div>
+                <div class="step"></div>
+                <div class="step"></div>
+                <div class="step"></div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Welcome to BodyTrack AI</h2>
+                <p>Track your body fat percentage with AI-powered photo analysis. Get accurate estimates from just three photos.</p>
+                
+                <div style="text-align: center; margin: 2rem 0;">
+                    <i class="fas fa-camera" style="font-size: 4rem; color: var(--primary);"></i>
+                </div>
+                
+                <p>We'll guide you through taking front, side, and back photos for accurate analysis.</p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="showScreen('onboarding2')">
+                Get Started
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- Onboarding Screen 2 -->
+        <div class="screen" id="onboarding2">
+            <div class="onboarding-steps">
+                <div class="step"></div>
+                <div class="step active"></div>
+                <div class="step"></div>
+                <div class="step"></div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">How It Works</h2>
+                <p>For accurate results, please follow these guidelines:</p>
+                
+                <div style="margin: 1.5rem 0;">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1rem;">
+                            <i class="fas fa-check" style="color: white;"></i>
+                        </div>
+                        <span>Wear form-fitting clothing</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1rem;">
+                            <i class="fas fa-check" style="color: white;"></i>
+                        </div>
+                        <span>Stand in good lighting</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1rem;">
+                            <i class="fas fa-check" style="color: white;"></i>
+                        </div>
+                        <span>Follow the pose guidelines</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="showScreen('camera')">
+                Continue
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- Camera Screen -->
+        <div class="screen" id="camera">
+            <div class="onboarding-steps">
+                <div class="step"></div>
+                <div class="step"></div>
+                <div class="step active"></div>
+                <div class="step"></div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Front Photo</h2>
+                <p>Stand straight facing the camera with arms slightly away from your body</p>
+                
+                <div class="camera-container">
+                    <div class="pose-guide"></div>
+                    <div class="countdown">3</div>
+                    <div style="font-size: 6rem; color: var(--gray);">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" style="width: 33%;"></div>
+                </div>
+                <p style="text-align: center;">1 of 3 photos</p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="capturePhoto()">
+                Capture Photo
+                <i class="fas fa-camera"></i>
+            </button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="screen" id="results">
+            <div class="card">
+                <h2 class="card-title">Your Body Fat Estimate</h2>
+                
+                <div class="body-fat-result">18.7%</div>
+                
+                <div class="delta">
+                    <div class="delta-item">
+                        <div>7-Day Change</div>
+                        <div class="delta-value positive">-0.4%</div>
+                    </div>
+                    <div class="delta-item">
+                        <div>30-Day Change</div>
+                        <div class="delta-value positive">-1.2%</div>
+                    </div>
+                </div>
+                
+                <div class="sparkline">
+                    <svg viewBox="0 0 100 50" class="sparkline-line">
+                        <path d="M0,45 C20,30 40,35 60,20 80,10 100,15" stroke-width="2" fill="none"/>
+                    </svg>
+                </div>
+                
+                <div class="streak-container">
+                    <i class="fas fa-fire" style="color: var(--warning); font-size: 2rem;"></i>
+                    <div>
+                        <div>Current Streak</div>
+                        <div class="streak-count">7 days</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Widget Preview -->
+            <div class="card">
+                <h2 class="card-title">Home Screen Widget</h2>
+                <div class="widget">
+                    <div class="widget-grid">
+                        <div>
+                            <div class="widget-title">Body Fat</div>
+                            <div class="widget-value">18.7%</div>
+                        </div>
+                        <div>
+                            <div class="widget-title">30d Change</div>
+                            <div class="widget-value positive">-1.2%</div>
+                        </div>
+                        <div>
+                            <div class="widget-title">Streak</div>
+                            <div class="widget-value">7d</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 1rem;">Tapping the widget opens the camera for your next scan</p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="showScreen('paywall')">
+                Track Your Progress
+                <i class="fas fa-chart-line"></i>
+            </button>
+        </div>
+
+        <!-- Paywall Screen -->
+        <div class="screen" id="paywall">
+            <div class="card">
+                <h2 class="card-title">Unlock Premium Features</h2>
+                <p>Subscribe to continue tracking your body fat percentage and access advanced features</p>
+                
+                <div class="subscription-options">
+                    <div class="subscription-option" onclick="selectSubscription(this)">
+                        <div class="subscription-title">Monthly</div>
+                        <div class="subscription-price">$9.99</div>
+                        <div>per month</div>
+                    </div>
+                    
+                    <div class="subscription-option selected" onclick="selectSubscription(this)">
+                        <div class="subscription-title">Yearly</div>
+                        <div class="subscription-price">$79.99</div>
+                        <div class="subscription-saving">Save 33%</div>
+                    </div>
+                    
+                    <div class="subscription-option" onclick="selectSubscription(this)">
+                        <div class="subscription-title">Lifetime</div>
+                        <div class="subscription-price">$199.99</div>
+                        <div>one-time payment</div>
+                    </div>
+                </div>
+                
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Unlimited body fat scans</li>
+                    <li><i class="fas fa-check-circle"></i> Progress history & analytics</li>
+                    <li><i class="fas fa-check-circle"></i> Personalized insights</li>
+                    <li><i class="fas fa-check-circle"></i> Export data</li>
+                    <li><i class="fas fa-check-circle"></i> No ads</li>
+                    <li><i class="fas fa-check-circle"></i> Home screen widget</li>
+                    <li><i class="fas fa-check-circle"></i> Streak tracking & reminders</li>
+                </ul>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                Continue
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            
+            <button class="btn btn-secondary" style="width: 100%;">
+                Restore Purchases
+            </button>
+        </div>
+    </div>
+
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <script>
+        // Current screen management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Scroll to top when changing screens
+            window.scrollTo(0, 0);
+        }
+
+        // Subscription selection
+        function selectSubscription(element) {
+            document.querySelectorAll('.subscription-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Simulate photo capture process
+        function capturePhoto() {
+            const countdown = document.querySelector('.countdown');
+            const progress = document.querySelector('.progress');
+            let count = 3;
+            
+            countdown.style.display = 'flex';
+            
+            const countdownInterval = setInterval(() => {
+                countdown.textContent = count;
+                count--;
+                
+                if (count < 0) {
+                    clearInterval(countdownInterval);
+                    countdown.style.display = 'none';
+                    
+                    // Update progress
+                    const currentWidth = parseFloat(progress.style.width || '0');
+                    progress.style.width = (currentWidth + 33) + '%';
+                    
+                    // Update title and icon based on progress
+                    const title = document.querySelector('.card-title');
+                    const icon = document.querySelector('.camera-container i');
+                    
+                    if (currentWidth < 33) {
+                        title.textContent = 'Side Photo';
+                        icon.className = 'fas fa-user';
+                        setTimeout(() => {
+                            alert('Front photo captured! Please turn to your side for the next photo.');
+                        }, 500);
+                    } else if (currentWidth < 66) {
+                        title.textContent = 'Back Photo';
+                        icon.className = 'fas fa-user';
+                        setTimeout(() => {
+                            alert('Side photo captured! Please turn around for the back photo.');
+                        }, 500);
+                    } else {
+                        title.textContent = 'Processing...';
+                        icon.className = 'fas fa-spinner fa-spin';
+                        
+                        // Simulate AI processing
+                        setTimeout(() => {
+                            showScreen('results');
+                        }, 2000);
+                    }
+                }
+            }, 1000);
+        }
+
+        // Initialize with onboarding screen
+        showScreen('onboarding1');
+
+        // Simulate reminder notification
+        setTimeout(() => {
+            if (document.getElementById('results').classList.contains('active') || 
+                document.getElementById('paywall').classList.contains('active')) {
+                const showNotification = confirm("It's your usual scan time! Would you like to take today's body fat measurement?");
+                if (showNotification) {
+                    showScreen('camera');
+                }
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
